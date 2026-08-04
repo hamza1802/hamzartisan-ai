@@ -6,6 +6,7 @@ import { StatsSection } from './sections/StatsSection';
 import { GalleryShowcaseSection } from './sections/GalleryShowcaseSection';
 import { TestimonialsSection } from './sections/TestimonialsSection';
 import { PricingSection } from './sections/PricingSection';
+import { FaqSection } from './sections/FaqSection';
 import { CtaSection } from './sections/CtaSection';
 import { FooterSection } from './sections/FooterSection';
 import { Monitor, Tablet, Smartphone, ZoomIn, ZoomOut, Grid } from 'lucide-react';
@@ -170,6 +171,16 @@ export const CanvasContainer: React.FC<CanvasContainerProps> = ({
                       section={section}
                       palette={config.palette}
                       fontPairing={config.fontPairing}
+                    />
+                  );
+                case 'faq':
+                  return (
+                    <FaqSection
+                      key={section.id}
+                      section={section}
+                      palette={config.palette}
+                      fontPairing={config.fontPairing}
+                      onSelectElement={onSelectElement}
                     />
                   );
                 case 'cta':

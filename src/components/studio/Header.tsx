@@ -1,11 +1,13 @@
 import React from 'react';
 import type { LandingPageConfig } from '../../types/landingPage';
-import { Download, Key, Wand2 } from 'lucide-react';
+import { calculateAwwwardsScore } from '../../services/awwwardsAuditor';
+import { Download, Key, Wand2, Award } from 'lucide-react';
 
 interface HeaderProps {
   config: LandingPageConfig;
   onOpenExport: () => void;
   onOpenApiKey: () => void;
+  onOpenAudit: () => void;
   onSelectArchetype: (archetypeId: string) => void;
   hasApiKey: boolean;
 }
@@ -14,9 +16,11 @@ export const Header: React.FC<HeaderProps> = ({
   config,
   onOpenExport,
   onOpenApiKey,
+  onOpenAudit,
   onSelectArchetype,
   hasApiKey
 }) => {
+  const audit = calculateAwwwardsScore(config);
   return (
     <header className="h-16 border-b border-white/10 glass-atelier px-6 flex items-center justify-between z-40 relative">
       {/* Brand Logo & Tagline */}
@@ -41,6 +45,16 @@ export const Header: React.FC<HeaderProps> = ({
 
       {/* Quick Action Center */}
       <div className="flex items-center gap-3">
+        {/* Awwwards Telemetry Score Button */}
+        <button
+          onClick={onOpenAudit}
+          className="flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-mono border border-amber-400/40 text-amber-300 bg-amber-400/10 hover:bg-amber-400/20 transition cursor-pointer"
+          title="Open Awwwards Design Telemetry Audit"
+        >
+          <Award className="w-4 h-4 text-amber-400" />
+          <span className="font-bold">{audit.scores.overall} SOTD</span>
+        </button>
+
         {/* API Key Modal Button */}
         <button
           onClick={onOpenApiKey}

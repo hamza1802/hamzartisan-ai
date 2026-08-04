@@ -11,6 +11,7 @@ import { NoiseOverlay } from './components/fx/NoiseOverlay';
 import { ExportModal } from './components/studio/ExportModal';
 import { ApiKeyModal } from './components/studio/ApiKeyModal';
 import { InlineEditorModal } from './components/studio/InlineEditorModal';
+import { AwwwardsAuditModal } from './components/studio/AwwwardsAuditModal';
 
 export default function App() {
   // Initial default state loaded from Maison Atelier preset
@@ -21,6 +22,7 @@ export default function App() {
   // Modals state
   const [isExportOpen, setIsExportOpen] = useState<boolean>(false);
   const [isApiKeyOpen, setIsApiKeyOpen] = useState<boolean>(false);
+  const [isAuditOpen, setIsAuditOpen] = useState<boolean>(false);
 
   // API Config state
   const [apiConfig, setApiConfig] = useState<ApiConfig>({
@@ -120,6 +122,7 @@ export default function App() {
         config={config}
         onOpenExport={() => setIsExportOpen(true)}
         onOpenApiKey={() => setIsApiKeyOpen(true)}
+        onOpenAudit={() => setIsAuditOpen(true)}
         onSelectArchetype={handleSelectArchetype}
         hasApiKey={Boolean(apiConfig.apiKey && apiConfig.apiKey.length > 5)}
       />
@@ -154,6 +157,16 @@ export default function App() {
         onClose={() => setIsApiKeyOpen(false)}
         apiConfig={apiConfig}
         onSave={setApiConfig}
+      />
+
+      <AwwwardsAuditModal
+        isOpen={isAuditOpen}
+        onClose={() => setIsAuditOpen(false)}
+        config={config}
+        onApplyOptimization={(optimized) => {
+          setConfig(optimized);
+          setIsAuditOpen(false);
+        }}
       />
 
       <InlineEditorModal

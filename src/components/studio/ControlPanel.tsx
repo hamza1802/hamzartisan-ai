@@ -7,6 +7,7 @@ import type {
   SectionType,
 } from '../../types/landingPage';
 import { ARCHETYPES } from '../../data/archetypes';
+import { enhancePromptWithArtistry, calculateAwwwardsScore } from '../../services/awwwardsAuditor';
 import {
   Wand2,
   Layers,
@@ -20,6 +21,9 @@ import {
   Plus,
   Trash2,
   Layout,
+  Award,
+  Zap,
+  CheckCircle2,
 } from 'lucide-react';
 
 interface ControlPanelProps {
@@ -44,7 +48,7 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
   isGenerating,
   onSelectArchetype,
 }) => {
-  const [activeTab, setActiveTab] = useState<'prompt' | 'sections' | 'style' | 'fx' | 'archetypes'>('prompt');
+  const [activeTab, setActiveTab] = useState<'prompt' | 'sections' | 'style' | 'fx' | 'archetypes' | 'audit'>('prompt');
 
   // Prompt tab form states
   const [prompt, setPrompt] = useState(
@@ -55,6 +59,12 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
   const [vibe, setVibe] = useState<DesignVibe>(config.vibe);
   const [fontPairing, setFontPairing] = useState<FontPairing>(config.fontPairing);
   const [accentColor, setAccentColor] = useState(config.palette.accent);
+
+  const handleEnhancePrompt = () => {
+    if (!prompt.trim()) return;
+    const enhanced = enhancePromptWithArtistry(prompt, vibe);
+    setPrompt(enhanced);
+  };
 
   const handleRunGenerate = async () => {
     if (!prompt.trim()) return;
@@ -180,6 +190,19 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
           <Layout className="w-4 h-4" />
           <span>PRESETS</span>
         </button>
+
+        <button
+          onClick={() => setActiveTab('audit')}
+          className={`flex-1 py-2 rounded-lg text-xs font-mono font-semibold flex flex-col items-center gap-1 transition ${
+            activeTab === 'audit'
+              ? 'bg-amber-400/20 text-amber-300 border border-amber-400/30'
+              : 'text-zinc-400 hover:text-zinc-200'
+          }`}
+          title="Awwwards Telemetry Audit"
+        >
+          <Award className="w-4 h-4 text-amber-400" />
+          <span>AUDIT</span>
+        </button>
       </div>
 
       {/* Tab Body */}
@@ -201,9 +224,20 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
             </div>
 
             <div>
-              <label className="block text-zinc-400 font-mono text-[11px] uppercase tracking-wider mb-2">
-                Concept & Vibe Description
-              </label>
+              <div className="flex items-center justify-between mb-2">
+                <label className="block text-zinc-400 font-mono text-[11px] uppercase tracking-wider">
+                  Concept & Vibe Description
+                </label>
+                <button
+                  type="button"
+                  onClick={handleEnhancePrompt}
+                  className="text-[10px] font-mono text-amber-300 hover:text-amber-200 flex items-center gap-1 px-2 py-0.5 rounded bg-amber-400/10 border border-amber-400/30 transition cursor-pointer"
+                  title="Auto-enhance prompt with Awwwards design terminology"
+                >
+                  <Sparkles className="w-3 h-3 text-amber-400" />
+                  <span>ARTISAN POLISH</span>
+                </button>
+              </div>
               <textarea
                 value={prompt}
                 onChange={(e) => setPrompt(e.target.value)}
@@ -211,6 +245,26 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
                 placeholder="Describe your vision (e.g., A brutalist cyber-surrealist platform for generative quantum code)..."
                 className="w-full bg-zinc-900 border border-white/10 rounded-xl px-3.5 py-2.5 text-zinc-100 font-normal leading-relaxed focus:outline-none focus:border-amber-400/60"
               />
+
+              {/* Prompt Preset Chips */}
+              <div className="flex flex-wrap gap-1.5 mt-2">
+                {[
+                  'Parisian Haute Couture',
+                  'Kyoto Spatial Monolith',
+                  'Zurich Swiss Grid',
+                  'DeepTech Quantum Mesh',
+                  'Nordic Audio Hardware',
+                ].map((chip) => (
+                  <button
+                    key={chip}
+                    type="button"
+                    onClick={() => setPrompt(`An award-winning platform for ${chip.toLowerCase()} with high-contrast typography and fluid micro-interactions.`)}
+                    className="text-[10px] font-mono text-zinc-400 hover:text-zinc-200 bg-zinc-900 border border-white/5 px-2 py-1 rounded-lg transition hover:border-amber-400/30 cursor-pointer"
+                  >
+                    + {chip}
+                  </button>
+                ))}
+              </div>
             </div>
 
             <div className="grid grid-cols-2 gap-3">
@@ -528,6 +582,59 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
             ))}
           </div>
         )}
+
+        {/* TAB 6: AWWWARDS AUDIT & TELEMETRY */}
+        {activeTab === 'audit' && (() => {
+          const audit = calculateAwwwardsScore(config);
+          return (
+            <div className="space-y-5">
+              <div className="p-4 rounded-xl bg-gradient-to-br from-amber-950/30 to-zinc-900 border border-amber-400/30 text-center space-y-2">
+                <div className="text-3xl font-black font-syne-header text-amber-300">
+                  {audit.scores.overall} / 10
+                </div>
+                <div className="text-[10px] font-mono text-zinc-300 uppercase px-2 py-0.5 rounded inline-block bg-amber-400/10 border border-amber-400/30">
+                  🏆 {audit.badge.title}
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <div className="font-mono text-[11px] text-zinc-400 uppercase">Score Matrix</div>
+                {Object.entries(audit.scores).filter(([k]) => k !== 'overall').map(([key, val]) => (
+                  <div key={key} className="flex items-center justify-between bg-zinc-900 p-2.5 rounded-xl border border-white/5 font-mono text-[11px]">
+                    <span className="capitalize text-zinc-300">{key}</span>
+                    <span className="text-amber-300 font-bold">{val}</span>
+                  </div>
+                ))}
+              </div>
+
+              <div className="space-y-2">
+                <div className="font-mono text-[11px] text-amber-400 uppercase flex items-center gap-1">
+                  <CheckCircle2 className="w-3.5 h-3.5" />
+                  <span>Strengths</span>
+                </div>
+                {audit.strengths.map((str, i) => (
+                  <div key={i} className="text-[11px] text-zinc-300 bg-zinc-900/60 p-2 rounded-lg border border-white/5">
+                    • {str}
+                  </div>
+                ))}
+              </div>
+
+              {audit.recommendations.length > 0 && (
+                <div className="space-y-2">
+                  <div className="font-mono text-[11px] text-amber-400 uppercase flex items-center gap-1">
+                    <Zap className="w-3.5 h-3.5" />
+                    <span>Suggestions</span>
+                  </div>
+                  {audit.recommendations.map((rec, i) => (
+                    <div key={i} className="text-[11px] text-zinc-400 bg-zinc-900/60 p-2 rounded-lg border border-white/5">
+                      • {rec}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          );
+        })()}
       </div>
     </aside>
   );
