@@ -1,0 +1,31 @@
+# Node/TypeScript
+node_modules/
+dist/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+*.egg-info/
+
+# Java
+*.class
+out/
+target/
+.idea/
+
+# .NET / C#
+bin/
+obj/
+*.user
+*.suo
+
+# General
+linkedin-post
+linkedin-post.md
+appendonly.aof
+*.log
+.DS_Store
+.env
